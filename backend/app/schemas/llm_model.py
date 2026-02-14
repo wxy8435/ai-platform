@@ -5,6 +5,8 @@ from decimal import Decimal
 
 
 class LLMModelBase(BaseModel):
+    model_config = ConfigDict(protected_namespaces=())
+
     model_id: str = Field(..., max_length=50)
     model_name: str = Field(..., max_length=100)
     is_enabled: Optional[bool] = True
@@ -26,8 +28,6 @@ class LLMModelUpdate(BaseModel):
 
 
 class LLMModelResponse(LLMModelBase):
-    model_config = ConfigDict(from_attributes=True)
-
     id: int
     provider_id: int
     input_price: Optional[Decimal]

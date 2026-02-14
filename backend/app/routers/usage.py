@@ -1,18 +1,12 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, func
-from sqlalchemy.sql import extract
 from typing import Optional
-from datetime import datetime
 from app.database import get_db
 from app.models.usage_log import UsageLog
 from app.schemas.usage import UsageLogResponse, UsageSummary
-from app.config import get_settings
-from app.database import Base
-from sqlalchemy import create_sync_engine
 
 router = APIRouter(prefix="/usage", tags=["用量统计"])
-settings = get_settings()
 
 
 @router.get("/logs", response_model=list[UsageLogResponse])
