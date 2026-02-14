@@ -26,8 +26,17 @@ api.interceptors.response.use(
 export const authAPI = {
   login: (username: string, password: string) =>
     api.post('/auth/login', { username, password }),
-  register: (username: string, password: string, email?: string) =>
-    api.post('/auth/register', { username, password, email }),
+  register: (username: string, password: string, phone: string, email?: string, avatar?: string) =>
+    api.post('/auth/register', { username, password, phone, email, avatar }),
+};
+
+export const userAPI = {
+  list: (skip?: number, limit?: number) => api.get('/users', { params: { skip, limit } }),
+  get: (id: number) => api.get(`/users/${id}`),
+  getCurrentUser: (userId: number) => api.get(`/users/me?user_id=${userId}`),
+  create: (data: any) => api.post('/users', data),
+  update: (id: number, data: any) => api.put(`/users/${id}`, data),
+  delete: (id: number) => api.delete(`/users/${id}`),
 };
 
 export const providerAPI = {

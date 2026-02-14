@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Form, Input, Button, Card, message, Tabs } from 'antd';
-import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
-import { authAPI } from '../services/api';
+import { UserOutlined, LockOutlined, MailOutlined, PhoneOutlined } from '@ant-design/icons';
+import { authAPI, userAPI } from '../services/api';
 
 function Login() {
   const [loading, setLoading] = useState(false);
@@ -11,6 +11,10 @@ function Login() {
     try {
       const { data } = await authAPI.login(values.username, values.password);
       localStorage.setItem('token', data.access_token);
+      
+      const userRes = await userAPI.getCurrentUser(1);
+      localStorage.setItem('userInfo', JSON.stringify(userRes.data));
+      
       message.success('登录成功');
       window.location.href = '/dashboard';
     } catch (error: any) {
@@ -19,10 +23,10 @@ function Login() {
     }
   };
 
-  const handleRegister = async (values: { username: string; password: string; email?: string }) => {
+  const handleRegister = async (values: { username: string; password: string; phone: string; email?: string; avatar?: string }) => {
     setLoading(true);
     try {
-      await authAPI.register(values.username, values.password, values.email);
+      await authAPI.register(values.username, values.password, values.phone, values.email, values.avatar);
       message.success('注册成功，请登录');
     } catch (error: any) {
       message.error(error.response?.data?.detail || '注册失败');
@@ -61,6 +65,9 @@ function Login() {
               <Form onFinish={handleRegister} layout="vertical">
                 <Form.Item name="username" rules={[{ required: true, message: '请输入用户名' }]}>
                   <Input prefix={<UserOutlined />} placeholder="用户名" />
+                </Form.Item>
+                <Form.Item name="phone" rules={[{ required: true, message: '请输入手机号' }, { pattern: /^1[3-9]\d{9}$/, message: '请输入有效的手机号' }]}>
+                  <Input prefix={<PhoneOutlined />} placeholder="手机号（必填）" />
                 </Form.Item>
                 <Form.Item name="email" rules={[{ type: 'email', message: '请输入有效的邮箱' }]}>
                   <Input prefix={<MailOutlined />} placeholder="邮箱（可选）" />

@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from 'antd';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
+import Users from './pages/Users';
 import Providers from './pages/Providers';
 import Keys from './pages/Keys';
 import Usage from './pages/Usage';
@@ -27,6 +28,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/users" element={<Users />} />
           <Route path="/providers" element={<Providers />} />
           <Route path="/keys" element={<Keys />} />
           <Route path="/usage" element={<Usage />} />

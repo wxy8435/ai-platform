@@ -21,9 +21,15 @@ async def register(user_data: UserCreate, db: AsyncSession = Depends(get_db)):
         if result.scalar_one_or_none():
             raise HTTPException(status_code=400, detail="Email already exists")
 
+    result = await db.execute(select(User).where(User.phone == user_data.phone))
+    if result.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="Phone already exists")
+
     user = User(
         username=user_data.username,
+        phone=user_data.phone,
         email=user_data.email,
+        avatar=user_data.avatar,
         hashed_password=get_password_hash(user_data.password),
     )
     db.add(user)

@@ -1,11 +1,13 @@
-import { Layout, Menu } from 'antd';
+import { Layout, Menu, Avatar, Dropdown, Space } from 'antd';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   DashboardOutlined,
   CloudServerOutlined,
   KeyOutlined,
   BarChartOutlined,
+  UserOutlined,
   LogoutOutlined,
+  SettingOutlined,
 } from '@ant-design/icons';
 
 const { Sider, Header } = Layout;
@@ -16,6 +18,7 @@ interface AppLayoutProps {
 
 const menuItems = [
   { key: '/dashboard', icon: <DashboardOutlined />, label: '仪表盘' },
+  { key: '/users', icon: <UserOutlined />, label: '用户管理' },
   { key: '/providers', icon: <CloudServerOutlined />, label: 'Provider 管理' },
   { key: '/keys', icon: <KeyOutlined />, label: 'API Key' },
   { key: '/usage', icon: <BarChartOutlined />, label: '用量统计' },
@@ -25,10 +28,20 @@ function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const userInfo = JSON.parse(localStorage.getItem('userInfo') || '{}');
+
   const handleLogout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('userInfo');
     window.location.href = '/login';
   };
+
+  const userMenuItems = [
+    { key: 'profile', icon: <UserOutlined />, label: '个人资料' },
+    { key: 'settings', icon: <SettingOutlined />, label: '设置' },
+    { type: 'divider' as const },
+    { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', onClick: handleLogout },
+  ];
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -43,18 +56,15 @@ function AppLayout({ children }: AppLayoutProps) {
           items={menuItems}
           onClick={({ key }) => navigate(key)}
         />
-        <div style={{ position: 'absolute', bottom: 50, width: '100%', padding: '0 24px' }}>
-          <Menu
-            theme="dark"
-            mode="inline"
-            items={[{ key: 'logout', icon: <LogoutOutlined />, label: '退出登录' }]}
-            onClick={handleLogout}
-          />
-        </div>
       </Sider>
       <Layout>
         <Header style={{ background: '#fff', padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-          <span>用户</span>
+          <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
+            <Space style={{ cursor: 'pointer' }}>
+              <Avatar src={userInfo.avatar} icon={<UserOutlined />} />
+              <span>{userInfo.username || '用户'}</span>
+            </Space>
+          </Dropdown>
         </Header>
         {children}
       </Layout>

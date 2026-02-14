@@ -6,7 +6,9 @@ from app.models.user import UserRole
 
 class UserBase(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
+    phone: str = Field(..., min_length=11, max_length=20)
     email: Optional[str] = None
+    avatar: Optional[str] = None
 
 
 class UserCreate(UserBase):
@@ -14,9 +16,12 @@ class UserCreate(UserBase):
 
 
 class UserUpdate(BaseModel):
+    phone: Optional[str] = Field(None, min_length=11, max_length=20)
     email: Optional[str] = None
+    avatar: Optional[str] = None
     password: Optional[str] = None
     is_active: Optional[bool] = None
+    role: Optional[UserRole] = None
 
 
 class UserResponse(UserBase):
