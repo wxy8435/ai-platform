@@ -13,7 +13,7 @@ class LLMModelBase(BaseModel):
 
 
 class LLMModelCreate(LLMModelBase):
-    provider_id: int
+    provider_id: Optional[int] = None
     input_price: Optional[float] = None
     output_price: Optional[float] = None
     context_window: Optional[int] = None
