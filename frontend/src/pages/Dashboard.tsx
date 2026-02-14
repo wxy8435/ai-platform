@@ -54,7 +54,7 @@ function Dashboard() {
         </Col>
         <Col xs={24} sm={12} lg={6}>
           <Card>
-            <Statistic title="总费用" value={stats.totalCost} prefix={<UserOutlined />} precision={6} prefix="$" />
+            <Statistic title="总费用" value={stats.totalCost} prefix="$" precision={6} />
           </Card>
         </Col>
       </Row>
