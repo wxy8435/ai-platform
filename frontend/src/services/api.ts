@@ -1,0 +1,59 @@
+import axios from 'axios';
+
+const api = axios.create({
+  baseURL: process.env.REACT_APP_API_URL || 'http://localhost:8000/api',
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('token');
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+export const authAPI = {
+  login: (username: string, password: string) =>
+    api.post('/auth/login', { username, password }),
+  register: (username: string, password: string, email?: string) =>
+    api.post('/auth/register', { username, password, email }),
+};
+
+export const providerAPI = {
+  list: () => api.get('/providers'),
+  get: (id: number) => api.get(`/providers/${id}`),
+  create: (data: any) => api.post('/providers', data),
+  update: (id: number, data: any) => api.put(`/providers/${id}`, data),
+  delete: (id: number) => api.delete(`/providers/${id}`),
+};
+
+export const modelAPI = {
+  listByProvider: (providerId: number) => api.get(`/models/provider/${providerId}`),
+  create: (providerId: number, data: any) => api.post(`/models/provider/${providerId}`, data),
+  update: (id: number, data: any) => api.put(`/models/${id}`, data),
+  delete: (id: number) => api.delete(`/models/${id}`),
+};
+
+export const keyAPI = {
+  list: () => api.get('/keys'),
+  create: (data: any) => api.post('/keys', data),
+  delete: (id: number) => api.delete(`/keys/${id}`),
+};
+
+export const usageAPI = {
+  logs: (limit?: number, offset?: number) => api.get('/usage/logs', { params: { limit, offset } }),
+  summary: (userId?: number, apiKeyId?: number) => api.get('/usage/summary', { params: { user_id: userId, api_key_id: apiKeyId } }),
+};
+
+export default api;
