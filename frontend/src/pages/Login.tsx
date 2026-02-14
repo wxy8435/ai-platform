@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Form, Input, Button, Card, message, Tabs } from 'antd';
 import { UserOutlined, LockOutlined, MailOutlined } from '@ant-design/icons';
-import { useNavigate } from 'react-router-dom';
 import { authAPI } from '../services/api';
 
 function Login() {
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   const handleLogin = async (values: { username: string; password: string }) => {
     setLoading(true);
@@ -14,10 +12,9 @@ function Login() {
       const { data } = await authAPI.login(values.username, values.password);
       localStorage.setItem('token', data.access_token);
       message.success('登录成功');
-      navigate('/dashboard');
+      window.location.href = '/dashboard';
     } catch (error: any) {
       message.error(error.response?.data?.detail || '登录失败');
-    } finally {
       setLoading(false);
     }
   };
