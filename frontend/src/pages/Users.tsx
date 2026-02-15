@@ -102,16 +102,8 @@ function Users() {
           <Form.Item name="email" label="邮箱">
             <Input />
           </Form.Item>
-          <Form.Item name="avatar" label="头像URL">
-            <Input placeholder="https://example.com/avatar.jpg" />
-          </Form.Item>
           {!editingId && (
             <Form.Item name="password" label="密码" rules={[{ required: true, message: '请输入密码' }]}>
-              <Input.Password />
-            </Form.Item>
-          )}
-          {editingId && (
-            <Form.Item name="password" label="密码（留空不修改）">
               <Input.Password />
             </Form.Item>
           )}

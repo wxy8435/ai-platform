@@ -69,7 +69,10 @@ function AppLayout({ children }: AppLayoutProps) {
         <Header style={{ background: '#fff', padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
           <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenuClick }} placement="bottomRight">
             <Space style={{ cursor: 'pointer' }}>
-              <Avatar src={userInfo.avatar} icon={<UserOutlined />} />
+              <Avatar 
+                src={userInfo.avatar} 
+                icon={!userInfo.avatar ? <UserOutlined /> : undefined} 
+              />
               <span>{userInfo.username || '用户'}</span>
             </Space>
           </Dropdown>
