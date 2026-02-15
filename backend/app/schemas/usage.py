@@ -27,3 +27,42 @@ class UsageSummary(BaseModel):
     total_tokens: int
     total_cost: Decimal
     by_model: dict
+
+
+class TokenUsageByPeriod(BaseModel):
+    period: str
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
+    cost: float
+
+
+class TokenUsageByModel(BaseModel):
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
+    cost: float
+
+
+class TokenUsageResponse(BaseModel):
+    period: str
+    total_tokens: int
+    total_cost: float
+    by_period: List[TokenUsageByPeriod]
+    by_model: dict
+
+
+class UserUsageByAPIKey(BaseModel):
+    name: str
+    tokens: int
+    cost: float
+
+
+class UserUsageResponse(BaseModel):
+    user_id: int
+    total_requests: int
+    prompt_tokens: int
+    completion_tokens: int
+    total_tokens: int
+    total_cost: float
+    by_apikey: dict

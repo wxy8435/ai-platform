@@ -63,8 +63,11 @@ export const keyAPI = {
 };
 
 export const usageAPI = {
-  logs: (limit?: number, offset?: number) => api.get('/usage/logs', { params: { limit, offset } }),
-  summary: (userId?: number, apiKeyId?: number) => api.get('/usage/summary', { params: { user_id: userId, api_key_id: apiKeyId } }),
+  logs: (limit?: number, offset?: number, params?: any) => api.get('/usage/logs', { params: { limit, offset, ...params } }),
+  summary: (params?: any) => api.get('/usage/summary', { params }),
+  tokens: (params?: any) => api.get('/usage/tokens', { params }),
+  userUsage: (userId: number, params?: any) => api.get(`/usage/user/${userId}`, { params }),
+  apikeyUsage: (apiKeyId: number, params?: any) => api.get(`/usage/apikey/${apiKeyId}`, { params }),
 };
 
 export default api;

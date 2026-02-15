@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Table, Button, Modal, Form, Input, Select, Switch, message, Popconfirm, Tag } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { providerAPI, modelAPI } from '../services/api';
+import { providerAPI } from '../services/api';
 
 const providerTypes = [
   { value: 'openai', label: 'OpenAI' },

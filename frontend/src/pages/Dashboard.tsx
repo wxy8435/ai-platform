@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Card, Row, Col, Statistic } from 'antd';
-import { CloudServerOutlined, KeyOutlined, BarChartOutlined, UserOutlined } from '@ant-design/icons';
+import { CloudServerOutlined, KeyOutlined, BarChartOutlined } from '@ant-design/icons';
 import { providerAPI, keyAPI, usageAPI } from '../services/api';
 
 function Dashboard() {
