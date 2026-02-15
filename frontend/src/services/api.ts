@@ -28,6 +28,8 @@ export const authAPI = {
     api.post('/auth/login', { username, password }),
   register: (username: string, password: string, phone: string, email?: string, avatar?: string) =>
     api.post('/auth/register', { username, password, phone, email, avatar }),
+  changePassword: (userId: number, oldPassword: string, newPassword: string) =>
+    api.post('/auth/change-password', { old_password: oldPassword, new_password: newPassword }, { params: { user_id: userId } }),
 };
 
 export const userAPI = {

@@ -6,6 +6,8 @@ import Users from './pages/Users';
 import Providers from './pages/Providers';
 import Keys from './pages/Keys';
 import Usage from './pages/Usage';
+import Profile from './pages/Profile';
+import Settings from './pages/Settings';
 import AppLayout from './components/Layout';
 
 const { Content } = Layout;
@@ -32,6 +34,8 @@ function App() {
           <Route path="/providers" element={<Providers />} />
           <Route path="/keys" element={<Keys />} />
           <Route path="/usage" element={<Usage />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
         </Routes>
       </Content>
     </AppLayout>

@@ -38,10 +38,18 @@ function AppLayout({ children }: AppLayoutProps) {
 
   const userMenuItems = [
     { key: 'profile', icon: <UserOutlined />, label: '个人资料' },
-    { key: 'settings', icon: <SettingOutlined />, label: '设置' },
+    { key: 'settings', icon: <SettingOutlined />, label: '密码修改' },
     { type: 'divider' as const },
     { key: 'logout', icon: <LogoutOutlined />, label: '退出登录', onClick: handleLogout },
   ];
+
+  const handleUserMenuClick = ({ key }: { key: string }) => {
+    if (key === 'profile') {
+      navigate('/profile');
+    } else if (key === 'settings') {
+      navigate('/settings');
+    }
+  };
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
@@ -59,7 +67,7 @@ function AppLayout({ children }: AppLayoutProps) {
       </Sider>
       <Layout>
         <Header style={{ background: '#fff', padding: '0 24px', display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-          <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
+          <Dropdown menu={{ items: userMenuItems, onClick: handleUserMenuClick }} placement="bottomRight">
             <Space style={{ cursor: 'pointer' }}>
               <Avatar src={userInfo.avatar} icon={<UserOutlined />} />
               <span>{userInfo.username || '用户'}</span>
