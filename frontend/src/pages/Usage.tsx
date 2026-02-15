@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Table, Card, Row, Col, Statistic, Select, DatePicker, Space } from 'antd';
+import { Column, Pie } from '@ant-design/charts';
 import { usageAPI, keyAPI } from '../services/api';
 
 const { RangePicker } = DatePicker;
@@ -79,7 +80,39 @@ function Usage() {
     { title: '时间', dataIndex: 'created_at', key: 'created_at', render: (v: string) => new Date(v).toLocaleString() },
   ];
 
-  const chartData = tokenUsage?.by_period || [];
+  const stackedBarData = tokenUsage?.by_period?.flatMap((item: any) => [
+    { date: item.period, type: 'Prompt', value: item.prompt_tokens },
+    { date: item.period, type: 'Completion', value: item.completion_tokens },
+  ]) || [];
+
+  const stackedBarConfig = {
+    data: stackedBarData,
+    xField: 'date',
+    yField: 'value',
+    colorField: 'type',
+    label: {
+      position: 'middle' as const,
+    },
+  };
+
+  const pieData = Object.entries(summary.by_model || {}).map(([model, data]: [string, any]) => ({
+    model,
+    tokens: data.tokens || 0,
+  }));
+
+  const pieConfig = {
+    data: pieData,
+    angleField: 'tokens',
+    colorField: 'model',
+    radius: 0.8,
+    label: {
+      text: 'model',
+      position: 'outside' as const,
+    },
+    legend: {
+      position: 'bottom' as const,
+    },
+  };
 
   return (
     <div>
@@ -123,53 +156,30 @@ function Usage() {
         </Col>
       </Row>
 
-      {chartData.length > 0 && (
-        <>
-          <h2 style={{ marginBottom: 16 }}>Token 用量趋势</h2>
-          <Card style={{ marginBottom: 24 }}>
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                <thead>
-                  <tr>
-                    <th style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'left' }}>日期</th>
-                    <th style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'right' }}>Prompt Tokens</th>
-                    <th style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'right' }}>Completion Tokens</th>
-                    <th style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'right' }}>Total Tokens</th>
-                    <th style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'right' }}>费用 ($)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {chartData.map((item: any, idx: number) => (
-                    <tr key={idx}>
-                      <td style={{ border: '1px solid #f0f0f0', padding: '8px' }}>{item.period}</td>
-                      <td style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'right' }}>{item.prompt_tokens}</td>
-                      <td style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'right' }}>{item.completion_tokens}</td>
-                      <td style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'right' }}>{item.total_tokens}</td>
-                      <td style={{ border: '1px solid #f0f0f0', padding: '8px', textAlign: 'right' }}>${item.cost?.toFixed(6)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={24} lg={12}>
+          <Card title="Token 用量趋势（堆叠柱状图）">
+            {stackedBarData.length > 0 ? (
+              <Column {...stackedBarConfig} height={300} />
+            ) : (
+              <div style={{ height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999' }}>
+                暂无数据
+              </div>
+            )}
           </Card>
-        </>
-      )}
-
-      {Object.keys(summary.by_model || {}).length > 0 && (
-        <>
-          <h2 style={{ marginBottom: 16 }}>按模型分布</h2>
-          <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
-            {Object.entries(summary.by_model).map(([model, data]: [string, any]) => (
-              <Col xs={24} sm={12} md={8} key={model}>
-                <Card title={model}>
-                  <Statistic title="Token 数" value={data.tokens || 0} />
-                  <Statistic title="费用" value={Number(data.cost || 0).toFixed(4)} prefix="$" />
-                </Card>
-              </Col>
-            ))}
-          </Row>
-        </>
-      )}
+        </Col>
+        <Col xs={24} lg={12}>
+          <Card title="按模型分布（饼图）">
+            {pieData.length > 0 ? (
+              <Pie {...pieConfig} height={300} />
+            ) : (
+              <div style={{ height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999' }}>
+                暂无数据
+              </div>
+            )}
+          </Card>
+        </Col>
+      </Row>
 
       <h2 style={{ marginBottom: 16 }}>请求日志</h2>
       <Table columns={logColumns} dataSource={logs} loading={loading} rowKey="id" />
