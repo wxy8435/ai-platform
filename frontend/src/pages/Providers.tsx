@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Table, Button, Modal, Form, Input, Select, Switch, message, Popconfirm } from 'antd';
+import { Table, Button, Modal, Form, Input, Select, Switch, message, Popconfirm, Tag } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { providerAPI, modelAPI } from '../services/api';
 
@@ -18,6 +18,9 @@ function Providers() {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form] = Form.useForm();
+
+  const currentUser = JSON.parse(localStorage.getItem('userInfo') || '{}');
+  const isAdmin = currentUser.role === 'admin';
 
   useEffect(() => {
     loadData();
@@ -63,9 +66,19 @@ function Providers() {
       await providerAPI.delete(id);
       message.success('删除成功');
       loadData();
-    } catch (error) {
-      message.error('删除失败');
+    } catch (error: any) {
+      message.error(error.response?.data?.detail || '删除失败');
     }
+  };
+
+  const canEdit = (record: any) => {
+    if (isAdmin) return true;
+    return record.user_id === currentUser.id;
+  };
+
+  const canDelete = (record: any) => {
+    if (isAdmin) return true;
+    return record.user_id === currentUser.id;
   };
 
   const columns = [
@@ -74,13 +87,17 @@ function Providers() {
     { title: '显示名称', dataIndex: 'display_name', key: 'display_name' },
     { title: '类型', dataIndex: 'provider_type', key: 'provider_type' },
     { title: 'API Base', dataIndex: 'api_base', key: 'api_base' },
-    { title: '启用', dataIndex: 'is_enabled', key: 'is_enabled', render: (v: boolean) => v ? '是' : '否' },
-    { title: '操作', key: 'action', render: (_: any, record: any) => (
+    { title: '启用', dataIndex: 'is_enabled', key: 'is_enabled', render: (v: boolean) => <Tag color={v ? 'green' : 'red'}>{v ? '是' : '否'}</Tag> },
+    { title: '操作', key: 'action', width: 120, render: (_: any, record: any) => (
       <>
-        <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-        <Popconfirm title="确认删除?" onConfirm={() => handleDelete(record.id)}>
-          <Button type="link" danger icon={<DeleteOutlined />} />
-        </Popconfirm>
+        {canEdit(record) && (
+          <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+        )}
+        {canDelete(record) && (
+          <Popconfirm title="确认删除?" onConfirm={() => handleDelete(record.id)}>
+            <Button type="link" danger icon={<DeleteOutlined />} />
+          </Popconfirm>
+        )}
       </>
     )},
   ];
@@ -96,7 +113,7 @@ function Providers() {
       <Modal title={editingId ? '编辑 Provider' : '新建 Provider'} open={modalVisible} onCancel={() => setModalVisible(false)} onOk={() => form.submit()}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
           <Form.Item name="name" label="名称" rules={[{ required: true }]}>
-            <Input />
+            <Input disabled={!!editingId} />
           </Form.Item>
           <Form.Item name="display_name" label="显示名称" rules={[{ required: true }]}>
             <Input />

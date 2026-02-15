@@ -35,7 +35,7 @@ export const authAPI = {
 export const userAPI = {
   list: (skip?: number, limit?: number) => api.get('/users', { params: { skip, limit } }),
   get: (id: number) => api.get(`/users/${id}`),
-  getCurrentUser: (userId: number) => api.get(`/users/me?user_id=${userId}`),
+  getCurrentUser: () => api.get('/users/me'),
   create: (data: any) => api.post('/users', data),
   update: (id: number, data: any) => api.put(`/users/${id}`, data),
   delete: (id: number) => api.delete(`/users/${id}`),

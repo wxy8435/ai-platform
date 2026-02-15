@@ -12,7 +12,7 @@ function Login() {
       const { data } = await authAPI.login(values.username, values.password);
       localStorage.setItem('token', data.access_token);
       
-      const userRes = await userAPI.getCurrentUser(1);
+      const userRes = await userAPI.getCurrentUser();
       localStorage.setItem('userInfo', JSON.stringify(userRes.data));
       
       message.success('登录成功');

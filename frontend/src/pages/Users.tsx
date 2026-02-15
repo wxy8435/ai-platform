@@ -14,6 +14,9 @@ function Users() {
   const [modalVisible, setModalVisible] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form] = Form.useForm();
+  
+  const currentUser = JSON.parse(localStorage.getItem('userInfo') || '{}');
+  const isAdmin = currentUser.role === 'admin';
 
   useEffect(() => {
     loadData();
@@ -59,9 +62,20 @@ function Users() {
       await userAPI.delete(id);
       message.success('删除成功');
       loadData();
-    } catch (error) {
-      message.error('删除失败');
+    } catch (error: any) {
+      message.error(error.response?.data?.detail || '删除失败');
     }
+  };
+
+  const canEdit = (record: any) => {
+    if (isAdmin) return true;
+    return record.id === currentUser.id;
+  };
+
+  const canDelete = (record: any) => {
+    if (!isAdmin) return false;
+    if (record.id === currentUser.id) return false;
+    return true;
   };
 
   const columns = [
@@ -75,21 +89,27 @@ function Users() {
     { title: '创建时间', dataIndex: 'created_at', key: 'created_at', render: (v: string) => new Date(v).toLocaleString() },
     { title: '操作', key: 'action', width: 120, render: (_: any, record: any) => (
       <>
-        <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
-        <Popconfirm title="确认删除?" onConfirm={() => handleDelete(record.id)}>
-          <Button type="link" danger icon={<DeleteOutlined />} />
-        </Popconfirm>
+        {canEdit(record) && (
+          <Button type="link" icon={<EditOutlined />} onClick={() => handleEdit(record)} />
+        )}
+        {canDelete(record) && (
+          <Popconfirm title="确认删除?" onConfirm={() => handleDelete(record.id)}>
+            <Button type="link" danger icon={<DeleteOutlined />} />
+          </Popconfirm>
+        )}
       </>
     )},
   ];
 
   return (
     <div>
-      <div style={{ marginBottom: 16 }}>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditingId(null); form.resetFields(); setModalVisible(true); }}>
-          新建用户
-        </Button>
-      </div>
+      {isAdmin && (
+        <div style={{ marginBottom: 16 }}>
+          <Button type="primary" icon={<PlusOutlined />} onClick={() => { setEditingId(null); form.resetFields(); setModalVisible(true); }}>
+            新建用户
+          </Button>
+        </div>
+      )}
       <Table columns={columns} dataSource={data} loading={loading} rowKey="id" />
       <Modal title={editingId ? '编辑用户' : '新建用户'} open={modalVisible} onCancel={() => setModalVisible(false)} onOk={() => form.submit()} width={600}>
         <Form form={form} layout="vertical" onFinish={handleSubmit}>
@@ -107,12 +127,16 @@ function Users() {
               <Input.Password />
             </Form.Item>
           )}
-          <Form.Item name="role" label="角色" initialValue="user">
-            <Select options={roleOptions} />
-          </Form.Item>
-          <Form.Item name="is_active" label="启用" valuePropName="checked" initialValue={true}>
-            <Switch />
-          </Form.Item>
+          {isAdmin && (
+            <>
+              <Form.Item name="role" label="角色" initialValue="user">
+                <Select options={roleOptions} />
+              </Form.Item>
+              <Form.Item name="is_active" label="启用" valuePropName="checked" initialValue={true}>
+                <Switch />
+              </Form.Item>
+            </>
+          )}
         </Form>
       </Modal>
     </div>

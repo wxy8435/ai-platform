@@ -9,6 +9,9 @@ function Keys() {
   const [modalVisible, setModalVisible] = useState(false);
   const [form] = Form.useForm();
 
+  const currentUser = JSON.parse(localStorage.getItem('userInfo') || '{}');
+  const isAdmin = currentUser.role === 'admin';
+
   useEffect(() => {
     loadData();
   }, []);
@@ -32,8 +35,8 @@ function Keys() {
       setModalVisible(false);
       form.resetFields();
       loadData();
-    } catch (error) {
-      message.error('创建失败');
+    } catch (error: any) {
+      message.error(error.response?.data?.detail || '创建失败');
     }
   };
 
@@ -42,9 +45,14 @@ function Keys() {
       await keyAPI.delete(id);
       message.success('删除成功');
       loadData();
-    } catch (error) {
-      message.error('删除失败');
+    } catch (error: any) {
+      message.error(error.response?.data?.detail || '删除失败');
     }
+  };
+
+  const canDelete = (record: any) => {
+    if (isAdmin) return true;
+    return record.user_id === currentUser.id;
   };
 
   const columns = [
@@ -55,10 +63,12 @@ function Keys() {
     { title: '月限额', dataIndex: 'monthly_limit', key: 'monthly_limit' },
     { title: '月用量', dataIndex: 'monthly_usage', key: 'monthly_usage' },
     { title: '创建时间', dataIndex: 'created_at', key: 'created_at', render: (v: string) => new Date(v).toLocaleString() },
-    { title: '操作', key: 'action', render: (_: any, record: any) => (
-      <Popconfirm title="确认删除?" onConfirm={() => handleDelete(record.id)}>
-        <Button type="link" danger icon={<DeleteOutlined />} />
-      </Popconfirm>
+    { title: '操作', key: 'action', width: 80, render: (_: any, record: any) => (
+      canDelete(record) && (
+        <Popconfirm title="确认删除?" onConfirm={() => handleDelete(record.id)}>
+          <Button type="link" danger icon={<DeleteOutlined />} />
+        </Popconfirm>
+      )
     )},
   ];
 
